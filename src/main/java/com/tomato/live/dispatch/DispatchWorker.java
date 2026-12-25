@@ -51,7 +51,7 @@ public class DispatchWorker {
             long load = orders.countByRiderIdAndStatusIn(riderId,
                     List.of(OrderStatus.READY, OrderStatus.PICKED_UP))
                     + offers.countByRiderIdAndStatus(riderId, "PENDING");
-            if (load < 2 && !offers.existsByOrderIdAndRiderId(orderId, riderId)) {
+            if (load < users.findById(riderId).orElseThrow().getCapacity() && !offers.existsByOrderIdAndRiderId(orderId, riderId)) {
                 offers.save(new Offer(orderId, riderId));
                 return;
             }

@@ -17,7 +17,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/health", "/error", "/api/auth/**",
-                        "/api/payments/webhook").permitAll()
+                        "/api/payments/webhook","/api/eval/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
                 .anyRequest().authenticated());
         http.addFilterBefore(new JwtFilter(jwt),

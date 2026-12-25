@@ -37,7 +37,7 @@ public class OfferController {
     public FoodOrder accept(@PathVariable("id") Long id,
             @PathVariable("offerId") Long offerId, Authentication auth) {
         check(id, auth);
-        users.findForUpdate(id).orElseThrow();   // lock the rider
+        User rider = users.findForUpdate(id).orElseThrow();   // lock the rider
         Offer offer = offers.findById(offerId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         FoodOrder order = orders.findForUpdate(offer.getOrderId()).orElseThrow();
@@ -46,7 +46,7 @@ public class OfferController {
         if (!offer.getRiderId().equals(id) || !offer.getStatus().equals("PENDING")
                 || offer.getExpiresAt().isBefore(Instant.now())
                 || order.getRiderId() != null || order.getStatus() != OrderStatus.READY
-                || load >= 2) {
+                || load >= rider.getCapacity()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
         order.setRiderId(id);
