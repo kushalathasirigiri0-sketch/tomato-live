@@ -18,4 +18,5 @@ public interface OrderRepository extends JpaRepository<FoodOrder, Long> {
     Optional<FoodOrder> findForUpdate(@Param("id") Long id);
     List<FoodOrder> findByStatusAndRiderIdIsNull(OrderStatus status);
     long countByRiderIdAndStatusIn(Long riderId, List<OrderStatus> statuses);
+    List<FoodOrder> findByRiderId(Long riderId);
 }

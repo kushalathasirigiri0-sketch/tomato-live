@@ -34,4 +34,24 @@ public class LocationStore {
                 * Math.pow(Math.sin(Math.toRadians(l.lng() - lng) / 2), 2);
         return 12742 * Math.asin(Math.sqrt(a));
     }
+
+    // Get the latest location of a particular rider
+    public Optional<Location> getLocation(Long riderId) {
+
+        Location location = riders.get(riderId);
+
+        if (location == null) {
+            return Optional.empty();
+        }
+
+        // Check whether rider location is fresh (within 60 seconds)
+        Instant limit = Instant.now().minusSeconds(60);
+
+        if (location.at().isBefore(limit)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(location);
+    }
+
 }

@@ -17,8 +17,9 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/health", "/error", "/api/auth/**",
-                        "/api/payments/webhook","/api/eval/**").permitAll()
+                        "/api/payments/webhook","/api/eval/**","/docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
+                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC).permitAll()
                 .anyRequest().authenticated());
         http.addFilterBefore(new JwtFilter(jwt),
                 UsernamePasswordAuthenticationFilter.class);
