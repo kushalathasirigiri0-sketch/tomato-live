@@ -1,5 +1,26 @@
 # Architecture
 
+## Diagram
+```mermaid
+flowchart LR
+  C[Customer, restaurant, rider] -->|REST with JWT| A[Spring Boot app]
+  P[Payment service] -->|signed webhook| A
+  A --> D[(PostgreSQL)]
+  A --> M[In-memory rider locations]
+  W[Dispatch worker, every second] --> D
+  W --> M
+  A -->|SSE| C
+  A --> G[Gemini API]
+```
+
+## Data model
+| Table | Columns |
+|---|---|
+| users | id, email, password (BCrypt), role, lat, lng, capacity |
+| food_orders | id, customer_id, restaurant_id, rider_id, total, paid, status, delivery_lat, delivery_lng, idempotency_key |
+| offers | id, order_id, rider_id, status, expires_at |
+| payment_events | event_id |
+
 ## Order flow
 PLACED -> ACCEPTED (only if paid) -> READY -> PICKED_UP -> DELIVERED. Cancellation is allowed only in early states. Invalid changes return 409.
 
@@ -20,3 +41,8 @@ Rider locations are pushed to customers with Server-Sent Events. The AI can only
 - The dispatch queue is database polling, not Redis Streams.
 - The tracking stream sends location only, not status or ETA.
 - ETA assumes 20 km/h in a straight line.
+
+## Trade-offs
+- Memory instead of Redis: simpler to build and deploy, but not durable or scalable.
+- Database polling instead of a queue: easy to follow, but adds up to a second of delay and database load.
+- Free hosting: no cost, but the app can be slow to wake or restart.
